@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }} - TaskFlow{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li><li class="breadcrumb-item"><a href="{% url 'project_detail' project.id %}">{{ project.name }}</a></li><li class="breadcrumb-item active">{{ task.title }}</li></ol></nav>
+        <div class="card mb-4"><div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h4 class="fw-bold mb-0">{{ task.title }}</h4>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="badge badge-{{ task.priority }} fs-6">{{ task.get_priority_display }}</span>
+                    {% if task.created_by == user or project.owner == user %}
+                    <a href="{% url 'delete_task' task.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete task?')"><i class="fas fa-trash"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+            <p class="text-muted">{{ task.description|default:"No description provided." }}</p>
+        </div></div>
+
+        <div class="card"><div class="card-body p-4">
+            <h6 class="fw-bold mb-4"><i class="fas fa-comments me-2"></i>Comments ({{ task.comments.count }})</h6>
+            {% for comment in task.comments.all %}
+            <div class="d-flex mb-4">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width:38px;height:38px;min-width:38px;font-weight:bold;">{{ comment.author.username.0|upper }}</div>
+                <div class="flex-grow-1">
+                    <div class="bg-light rounded-3 p-3">
+                        <strong class="small">{{ comment.author.username }}</strong>
+                        <small class="text-muted ms-2">{{ comment.created_at|timesince }} ago</small>
+                        <p class="mb-0 mt-1">{{ comment.content }}</p>
+                    </div>
+                </div>
+            </div>{% endfor %}
+            {% if user.is_authenticated %}
+            <form method="post">{% csrf_token %}
+                <div class="mb-2"><textarea name="content" class="form-control" rows="3" placeholder="Add a comment..." required></textarea></div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-1"></i>Comment</button>
+            </form>{% endif %}
+        </div></div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3"><div class="card-body">
+            <h6 class="fw-bold mb-3">Details</h6>
+            <div class="mb-2"><small class="text-muted">Status (Board)</small><div class="fw-semibold">{{ task.board.name }}</div></div>
+            <div class="mb-2"><small class="text-muted">Assigned To</small><div class="fw-semibold">{{ task.assigned_to.username|default:"Unassigned" }}</div></div>
+            <div class="mb-2"><small class="text-muted">Due Date</small><div class="fw-semibold">{{ task.due_date|default:"No due date" }}</div></div>
+            <div class="mb-2"><small class="text-muted">Created By</small><div class="fw-semibold">{{ task.created_by.username }}</div></div>
+            <div><small class="text-muted">Created</small><div class="fw-semibold">{{ task.created_at|date:"M d, Y" }}</div></div>
+        </div></div>
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold mb-3">Move to Board</h6>
+            {% for b in boards %}
+            <form method="post" action="{% url 'move_task' task.id %}" class="mb-2">{% csrf_token %}
+                <input type="hidden" name="board_id" value="{{ b.id }}">
+                <button type="submit" class="btn w-100 {% if b.id == task.board.id %}btn-primary{% else %}btn-outline-secondary{% endif %} btn-sm">{{ b.name }}</button>
+            </form>{% endfor %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

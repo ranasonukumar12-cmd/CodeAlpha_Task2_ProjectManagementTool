@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - TaskFlow{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-th-large me-2 text-primary"></i>My Dashboard</h4>
+    <a href="{% url 'create_project' %}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>New Project</a>
+</div>
+<div class="row g-4">
+    <div class="col-md-8">
+        <h6 class="fw-bold text-muted mb-3 text-uppercase">Projects ({{ projects.count }})</h6>
+        <div class="row g-3">
+            {% for project in projects %}
+            <div class="col-md-6">
+                <a href="{% url 'project_detail' project.id %}" class="text-decoration-none">
+                <div class="card project-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="fw-bold text-dark mb-0">{{ project.name }}</h6>
+                            {% if project.owner == user %}<span class="badge bg-primary">Owner</span>{% else %}<span class="badge bg-secondary">Member</span>{% endif %}
+                        </div>
+                        <p class="text-muted small mb-3">{{ project.description|truncatewords:15|default:"No description." }}</p>
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span><i class="fas fa-users me-1"></i>{{ project.members.count }} members</span>
+                            <span><i class="fas fa-columns me-1"></i>{{ project.boards.count }} boards</span>
+                        </div>
+                    </div>
+                </div></a>
+            </div>
+            {% empty %}
+            <div class="col-12"><div class="card"><div class="card-body text-center py-5">
+                <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">No projects yet</h5>
+                <a href="{% url 'create_project' %}" class="btn btn-primary mt-2">Create First Project</a>
+            </div></div></div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-md-4">
+        <h6 class="fw-bold text-muted mb-3 text-uppercase">My Tasks</h6>
+        {% for task in my_tasks %}
+        <a href="{% url 'task_detail' task.id %}" class="text-decoration-none">
+        <div class="task-card mb-2">
+            <div class="d-flex justify-content-between align-items-start">
+                <p class="mb-1 fw-semibold text-dark small">{{ task.title }}</p>
+                <span class="badge badge-{{ task.priority }} ms-2">{{ task.get_priority_display }}</span>
+            </div>
+            <small class="text-muted"><i class="fas fa-folder me-1"></i>{{ task.board.project.name }} › {{ task.board.name }}</small>
+        </div></a>
+        {% empty %}
+        <div class="card"><div class="card-body text-center py-4"><i class="fas fa-check-circle fa-3x text-success mb-2"></i><p class="text-muted mb-0">No tasks assigned to you</p></div></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
